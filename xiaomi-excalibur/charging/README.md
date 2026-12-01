@@ -1,6 +1,6 @@
 # Charging on excalibur (postmarketOS)
 
-The [charging guide](../../../skills/android2linux/references/guides/charging-without-a-driver.md) explains the causes. This folder lists what excalibur runs.
+The [charging guide](../../../skills/carlos/references/guides/charging-without-a-driver.md) explains the causes. This folder lists what excalibur runs.
 
 | Change | Where | Applies to |
 |---|---|---|
@@ -12,7 +12,7 @@ The [charging guide](../../../skills/android2linux/references/guides/charging-wi
 
 With the stock tree, a USB-C-to-C charger (tested: a Mac USB-C power adapter) never turned on and the battery drained. With the dual-role tree the phone charged at about 0.75 A with the screen on. The effective input limit read 1.4 A, up from 0. There's no charger driver, so there's still no fast charging, and the battery status stays "Unknown".
 
-To test it without changing a working tree, the installed `.dtb` was decompiled, only the connector edited, recompiled and booted from its own entry, `excalibur-charge.conf`, with the original entries kept. The guide has the [commands](../../../skills/android2linux/references/guides/charging-without-a-driver.md#fix-make-the-port-dual-role).
+To test it without changing a working tree, the installed `.dtb` was decompiled, only the connector edited, recompiled and booted from its own entry, `excalibur-charge.conf`, with the original entries kept. The guide has the [commands](../../../skills/carlos/references/guides/charging-without-a-driver.md#fix-make-the-port-dual-role).
 
 ## UPower
 

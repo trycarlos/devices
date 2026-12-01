@@ -1,6 +1,6 @@
 # Phones
 
-One folder per phone: what runs on it, how to install it, what works and what doesn't, the fixes that phone needs, and how to go back to Android. The general method lives in the [guides](../skills/android2linux/references/guides/); these folders hold what is specific to one phone.
+One folder per phone: what runs on it, how to install it, what works and what doesn't, the fixes that phone needs, and how to go back to Android. The general method lives in the [guides](../skills/carlos/references/guides/); these folders hold what is specific to one phone.
 
 <!-- CATALOGUE:START -->
 | Phone | Codename | Chip | Linux | Last checked |
@@ -34,6 +34,6 @@ phones/<vendor>-<codename>/
 
 Each system in `phone.json` may have a `hardware` object that maps an area id to `status`, `notes`, an optional `guide` and an optional `fix`. The area ids and statuses are in [`catalogue.py`](catalogue.py), the single source of truth: display, touch, gpu, wifi, bluetooth, modem, audio, charging, battery, suspend, usb, cameras, sensors, gps, buttons; and works, partial, broken, reported, untested. Where its README shows the hardware table, put `<!-- HARDWARE:START -->` and `<!-- HARDWARE:END -->`; the catalogue fills the block.
 
-A finding that holds for any phone goes in a [guide](../skills/android2linux/references/guides/); what is specific to this phone goes in its folder. In each fix, say whether it applies to this phone only, to its whole family, or to its chip.
+A finding that holds for any phone goes in a [guide](../skills/carlos/references/guides/); what is specific to this phone goes in its folder. In each fix, say whether it applies to this phone only, to its whole family, or to its chip.
 
 Name phones by **codename**: marketing names collide (the Poco X8 Pro and Poco X8 Pro Max are unrelated inside). Leave out serial numbers, IMEIs, phone numbers and other private data. After adding or changing a phone, regenerate the tables above with `python3 phones/catalogue.py`.

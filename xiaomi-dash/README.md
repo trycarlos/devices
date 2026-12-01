@@ -30,12 +30,12 @@ No Linux system runs on this phone yet. Linux tools run inside Android, through 
 
 ## Not the Poco X8 Pro
 
-The GitHub repository `emir34-34/ubuntu-touch-poco-x8-pro` is a real Ubuntu Touch port, but for the **Poco X8 Pro**: codename `klee`, Dimensity 8500, a different phone. Its installer refuses any codename other than `klee`. Check the **codename**, not the marketing name, before trusting a port ([Assess your phone](../../skills/android2linux/references/guides/assess-your-phone.md)).
+The GitHub repository `emir34-34/ubuntu-touch-poco-x8-pro` is a real Ubuntu Touch port, but for the **Poco X8 Pro**: codename `klee`, Dimensity 8500, a different phone. Its installer refuses any codename other than `klee`. Check the **codename**, not the marketing name, before trusting a port ([Assess your phone](../../skills/carlos/references/guides/assess-your-phone.md)).
 
 ## Unlocking
 
 - HyperOS phones are unlocked through the **Xiaomi Community app**: apply under *Unlock bootloader* with a global account at least about 30 days old. The daily quota resets at 00:00 Beijing time (UTC+8) and runs out within seconds.
-- After approval, bind the phone in *Developer options → Mi Unlock status* and wait (Xiaomi's figure is 15 days, up to 60), then unlock with Mi Unlock or [MiUnlockTool](https://github.com/MiForge/MiUnlockTool) from Linux ([guide](../../skills/android2linux/references/guides/xiaomi-unlock-from-linux.md)).
+- After approval, bind the phone in *Developer options → Mi Unlock status* and wait (Xiaomi's figure is 15 days, up to 60), then unlock with Mi Unlock or [MiUnlockTool](https://github.com/MiForge/MiUnlockTool) from Linux ([guide](../../skills/carlos/references/guides/xiaomi-unlock-from-linux.md)).
 - Xiaomi reportedly allows **one unlock per account per year**.
 - Chinese units (Redmi Turbo 5 Max) can't be unlocked officially with a global account.
 

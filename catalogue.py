@@ -125,7 +125,7 @@ for manifest in sorted(here.glob('*/phone.json')):
                     if entry.get('notes'):
                         cell += f": {entry['notes']}"
                     if entry.get('guide'):
-                        cell += f" ([guide](../../skills/android2linux/references/guides/{entry['guide']}))"
+                        cell += f" ([guide](../../skills/carlos/references/guides/{entry['guide']}))"
                     if entry.get('fix'):
                         cell += f" ([fix]({entry['fix']}/))"
                     cells.append(cell)
