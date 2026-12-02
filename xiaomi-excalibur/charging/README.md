@@ -10,6 +10,9 @@ The [charging guide](../../../skills/carlos/references/guides/charging-without-a
 
 ## The port
 
+carlOS's image for this phone carries the port's fix as the package `carlos-xiaomi-excalibur`: it makes the phone's tree from the kernel's own with an overlay ([`usb-c.dtso`](../../../packaging/apk/carlos-xiaomi-excalibur/usb-c.dtso)) at the first boot and whenever the kernel's trees change, and names it in the boot entry, so it applies from the second boot. Checked 2026-12-02: the connector reads `dual`, preferring `sink`.
+
+
 With the stock tree, a USB-C-to-C charger (tested: a Mac USB-C power adapter) never turned on and the battery drained. With the dual-role tree the phone charged at about 0.75 A with the screen on. The effective input limit read 1.4 A, up from 0. There's no charger driver, so there's still no fast charging, and the battery status stays "Unknown".
 
 To test it without changing a working tree, the installed `.dtb` was decompiled, only the connector edited, recompiled and booted from its own entry, `excalibur-charge.conf`, with the original entries kept. The guide has the [commands](../../../skills/carlos/references/guides/charging-without-a-driver.md#fix-make-the-port-dual-role).
