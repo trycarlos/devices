@@ -1,0 +1,40 @@
+#!/bin/sh
+# /usr/lib/carlos/xiaomi-excalibur-dtb: the Redmi Note 9 Pro Max's device tree, made from the
+# kernel's own (the family's joyeuse tree for the phone's panel) with carlOS's change on top
+# (usb-c.dtso: the USB-C port dual-role, so a USB-C charger charges it), and boot-deploy pointed at
+# it through /etc/deviceinfo. It runs at install, when the kernel's trees change (a trigger) and
+# at each boot; it changes nothing when the tree is already current.
+set -eu
+dtbs=/boot/dtbs/qcom
+out=$dtbs/sm7125-xiaomi-excalibur.dtb
+overlay=/usr/share/carlos/xiaomi-excalibur/usb-c.dtso
+line='deviceinfo_dtb="qcom/sm7125-xiaomi-excalibur"'
+
+# The panel picks the base tree, as U-Boot did; the running tree's model names it. Anywhere else
+# (an image being built, which cannot know the panel) there is nothing to do yet: the phone's
+# first boot makes it, and the boot after that uses it.
+case "$(tr -d '\0' < /proc/device-tree/model 2>/dev/null || true)" in
+  *Huaxing*) base=$dtbs/sm7125-xiaomi-joyeuse-huaxing.dtb ;;
+  *Tianma*) base=$dtbs/sm7125-xiaomi-joyeuse-tianma.dtb ;;
+  *) exit 0 ;;
+esac
+[ -f "$base" ] || { echo "xiaomi-excalibur-dtb: the kernel has no $base" >&2; exit 1; }
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+dtc -q -I dts -O dtb -o "$work/usb-c.dtbo" "$overlay"
+fdtoverlay -i "$base" -o "$work/excalibur.dtb" "$work/usb-c.dtbo"
+changed=0
+if ! cmp -s "$work/excalibur.dtb" "$out"; then
+  cp "$work/excalibur.dtb" "$out"
+  changed=1
+fi
+if ! grep -qxF "$line" /etc/deviceinfo 2>/dev/null; then
+  echo "$line" >> /etc/deviceinfo
+  changed=1
+fi
+# mkinitfs runs boot-deploy, which copies the tree to the boot partition and names it in the entry.
+if [ "$changed" = 1 ]; then
+  echo "xiaomi-excalibur-dtb: $out made from $(basename "$base"), boot entry updated"
+  mkinitfs >/dev/null
+fi

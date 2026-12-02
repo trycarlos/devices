@@ -1,0 +1,10 @@
+[Unit]
+Description=carlOS: the Redmi Note 9 Pro Max's device tree, current with the kernel
+RequiresMountsFor=/boot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/carlos/xiaomi-excalibur-dtb
+
+[Install]
+WantedBy=multi-user.target

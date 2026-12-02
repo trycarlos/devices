@@ -1,0 +1,17 @@
+// The USB-C port dual-role, preferring sink, so a USB-C charger turns its output on (the family's
+// tree makes it a source only). phones/xiaomi-excalibur/devicetree has the whole tree's change.
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/soc@0/spmi@c440000/pmic@0/typec@1500/connector";
+		__overlay__ {
+			power-role = "dual";
+			try-power-role = "sink";
+			// PDO_FIXED(5000, 3000, PDO_FIXED_DUAL_ROLE | PDO_FIXED_USB_COMM | PDO_FIXED_DATA_SWAP)
+			sink-pdos = <0x2601912c>;
+			op-sink-microwatt = <10000000>;
+		};
+	};
+};
