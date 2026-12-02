@@ -1,3 +1,4 @@
 #!/bin/sh
+rc-update add carlos-xiaomi-excalibur-dtb default >/dev/null 2>&1
 /usr/lib/carlos/xiaomi-excalibur-dtb
 exit 0

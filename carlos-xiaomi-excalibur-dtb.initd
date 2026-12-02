@@ -1,0 +1,16 @@
+#!/sbin/openrc-run
+# The Redmi Note 9 Pro Max's device tree made current with the kernel at each boot
+# (/usr/lib/carlos/xiaomi-excalibur-dtb): a new image needs it once, as it cannot know the
+# phone's panel while it is built, and it changes nothing when the tree is current.
+
+description="carlOS: the Redmi Note 9 Pro Max's device tree, current with the kernel"
+
+depend() {
+	need localmount
+}
+
+start() {
+	ebegin "Making the Redmi Note 9 Pro Max's device tree current"
+	/usr/lib/carlos/xiaomi-excalibur-dtb
+	eend $?
+}
