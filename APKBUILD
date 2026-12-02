@@ -1,0 +1,39 @@
+# Contributor: Luca Weiss <luca@lucaweiss.eu>
+# Maintainer: carlOS <packages@trycarlos.dev>
+#
+# tqftpserv 1.3, as Alpine edge packages it, for carlOS's Qualcomm phones on Alpine 3.24 and
+# postmarketOS v26.06, which ship 1.1.1: that one drops zero-valued tsize and seek options from its
+# answers, so the modem's files stay empty and it never goes online (upstream PR #50, in 1.3).
+# Its higher version replaces 1.1.1 from carlOS's repository; drop it once Alpine's release has 1.3.
+pkgname=tqftpserv
+pkgver=1.3
+pkgrel=0
+pkgdesc="Trivial File Transfer Protocol server over AF_QIPCRTR"
+url="https://github.com/linux-msm/tqftpserv"
+arch="aarch64"
+license="BSD-3-Clause"
+makedepends="meson qrtr-dev zstd-dev"
+source="https://github.com/linux-msm/tqftpserv/archive/v$pkgver/tqftpserv-v$pkgver.tar.gz
+	tqftpserv.initd
+	"
+subpackages="$pkgname-doc $pkgname-openrc $pkgname-systemd"
+options="!check" # No test suite
+
+build() {
+	abuild-meson \
+		-Dsystemd-unit-prefix=/usr/lib/systemd/system/ \
+		. output
+	meson compile -C output
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C output
+
+	install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/COPYING
+	install -Dm755 "$srcdir"/tqftpserv.initd "$pkgdir"/etc/init.d/tqftpserv
+}
+
+sha512sums="
+1e43ef53633baf8b06132dc84bf8274ab9cf96c7d5c4c99b31d908f03ed6e90fc1a67ade76220ef2ed87eac8be50f5ac2de554ec3a604f026054ba6609364a74  tqftpserv-v1.3.tar.gz
+9fde613a1ed53e633ab676e37245d40598deb4b6896c379054389adad5af9f110fcf95871fe31bad3f0ed9321ba3cee8a2160b95e56873719382f81063a85721  tqftpserv.initd
+"
