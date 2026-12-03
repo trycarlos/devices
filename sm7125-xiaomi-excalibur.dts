@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Xiaomi Redmi Note 9 Pro Max (excalibur, miatoll family, SM7125)
+ *
+ * Based on sm7125-xiaomi-joyeuse-huaxing.dts (same Huaxing panel and
+ * FocalTech touchscreen). Camera differences from joyeuse are documented in
+ * sm7125-xiaomi-excalibur.notes.md.
+ */
+
+/dts-v1/;
+
+#include "sm7125-xiaomi-joyeuse.dtsi"
+
+/ {
+	model = "Xiaomi Redmi Note 9 Pro Max";
+	compatible = "xiaomi,excalibur", "xiaomi,miatoll", "qcom,sm7125";
+
+	/*
+	 * Downstream excalibur/curtana powers the macro sensor's AVDD from
+	 * TLMM GPIO 43 ("depth_ldo_avdd"), while the front sensor uses
+	 * PM6150L GPIO 8 ("ultra_ldo_avdd"). Mainline's s5k5e9 driver takes a
+	 * single vana supply, so this rail is kept always-on for the first
+	 * test.
+	 */
+	depth_avdd_2p8: regulator-depth-avdd-2p8 {
+		compatible = "regulator-fixed";
+		regulator-name = "depth_avdd_2p8";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		regulator-enable-ramp-delay = <100>;
+		regulator-always-on;
+		enable-active-high;
+		gpio = <&tlmm 43 0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_depth_avdd_default>;
+		vin-supply = <&vreg_bob>;
+	};
+};
+
+&panel { compatible = "huaxing,ft8756"; };
+&touchscreen {
+	compatible = "focaltech,ft8756-spi";
+	firmware-name = "focaltech_ts_fw_huaxing.bin";
+};
+
+&camss {
+	ports {
+		port@3 {
+			csiphy3_ep: endpoint {
+				status = "disabled";
+			};
+		};
+	};
+};
+
+&cci0_i2c1 {
+	/*
+	 * The macro sensor's MCLK runs at 24 MHz on excalibur (downstream
+	 * curtana-atoll-camera-sensor-idp.dtsi), not joyeuse's 19.2 MHz.
+	 */
+	s5k5e9@2d {
+		/*
+		 * The sensor's MCLK runs only while the camera block's TITAN_TOP_GDSC is on. Without
+		 * the domain here, the probe sometimes enabled the clock while the CCI bus (which has
+		 * the domain) was suspended: "Cannot read register 0", then "Failed to enable xvclk".
+		 */
+		power-domains = <&camcc TITAN_TOP_GDSC>;
+		clock-frequency = <24000000>;
+		assigned-clock-rates = <24000000>;
+	};
+};
+
+&cci1_i2c0 {
+	/*
+	 * The Pro Max has a different 32 MP front sensor (not ov16a1q); the
+	 * joyeuse node fails to probe (register read -5) and keeps the CAMSS
+	 * media graph from completing.
+	 */
+	ov16a1q@10 {
+		status = "disabled";
+	};
+};
+
+&tlmm {
+	cam_depth_avdd_default: cam-depth-avdd-default-state {
+		en-pins {
+			pins = "gpio43";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+};
+
+
+/*
+ * The 8 MP ultrawide, as downstream excalibur (curtana-atoll-camera-sensor-idp.dtsi,
+ * qcom,cam-sensor@3) wires it: CCI0 master 1 (the macro's bus), MCLK4, reset on TLMM GPIO 30,
+ * CSIPHY 0 with two lanes, the ultra AVDD/DVDD rails. Units ship an OV8856 (0x36) or a GC8034
+ * (0x37); this one answers at 0x37 (a GC8034, gc8034.c). The GC8034's register tables (Rockchip's) assume a 24 MHz
+ * input, so MCLK4 runs at 24 MHz rather than downstream's 19.2.
+ */
+&camss {
+	ports {
+		port@0 {
+			csiphy0_ep: endpoint {
+				data-lanes = <0 1>;
+				remote-endpoint = <&cam_gc8034_ep>;
+			};
+		};
+	};
+};
+
+&cci0_i2c1 {
+	gc8034@37 {
+		compatible = "galaxycore,gc8034";
+		reg = <0x37>;
+
+		dovdd-supply = <&vreg_l13a_1p8>;
+		avdd-supply = <&ultra_avdd_2p8>;
+		dvdd-supply = <&ultra_dvdd_1p2>;
+
+		power-domains = <&camcc TITAN_TOP_GDSC>;
+		clocks = <&camcc CAM_CC_MCLK4_CLK>;
+		clock-names = "xvclk";
+		clock-frequency = <24000000>;
+		assigned-clocks = <&camcc CAM_CC_MCLK4_CLK>;
+		assigned-clock-rates = <24000000>;
+
+		reset-gpios = <&tlmm 30 GPIO_ACTIVE_LOW>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_gc8034_default>;
+
+		orientation = <1>;
+		rotation = <270>;
+
+		port {
+			cam_gc8034_ep: endpoint {
+				data-lanes = <0 1>;
+				link-frequencies = /bits/ 64 <336000000>;
+				remote-endpoint = <&csiphy0_ep>;
+			};
+		};
+	};
+};
+
+&tlmm {
+	cam_gc8034_default: cam-gc8034-default-state {
+		rst-pins {
+			pins = "gpio30";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-disable;
+		};
+
+		mclk4-pins {
+			pins = "gpio23";
+			function = "cam_mclk";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+};
+
+/*
+ * Charging: the USB-C port dual-role, preferring sink. sm7125-xiaomi-common.dtsi makes it a source
+ * only, so a USB-C charger (which waits for the phone to ask for power) never turns its output on,
+ * and only USB-A chargers reach the charger. 5 V only: with no charger driver nothing could use more.
+ */
+&pm6150_typec {
+	connector {
+		power-role = "dual";
+		try-power-role = "sink";
+		sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_DUAL_ROLE |
+				PDO_FIXED_USB_COMM | PDO_FIXED_DATA_SWAP)>;
+		op-sink-microwatt = <10000000>;
+	};
+};
