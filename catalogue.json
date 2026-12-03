@@ -106,7 +106,7 @@
             },
             "bluetooth": {
               "status": "partial",
-              "notes": "controller up"
+              "notes": "the WCN399x's Bluetooth, which shares the chip with Wi-Fi, works once it is set up after the Wi-Fi firmware is up; set up at its first chance (about 6 s into a boot), its first command timed out on about one boot in three (`Opcode 0x0c03 failed: -110`), its firmware crashed a minute later and it stayed off, failing every suspend, until a reboot (carlOS loads `hci_uart` once `wlan0` exists: 8 boots of 8); with no Bluetooth stack driving it, it also crashes a minute after its setup"
             },
             "modem": {
               "status": "partial",
