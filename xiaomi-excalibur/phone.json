@@ -96,7 +96,7 @@
         },
         "audio": {
           "status": "partial",
-          "notes": "speaker works, quiet (TAS2562 amplifier); microphones, earpiece, headphones not tested"
+          "notes": "speaker (TAS2562 amplifier) and bottom microphone work in 16-bit samples; in 24-bit, PipeWire's default, this kernel's ADSP path plays and records silence, so carlOS opens the card in 16-bit (a WirePlumber rule); the UCM boot sequence must run (alsa-utils' udev rule), or the amplifier stays at -110 dB; earpiece, headphones, top microphone not tested"
         },
         "charging": {
           "status": "partial",
