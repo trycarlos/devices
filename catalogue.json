@@ -128,8 +128,8 @@
               "notes": "capacity and voltage; status always \"Unknown\""
             },
             "suspend": {
-              "status": "works",
-              "notes": "`s2idle`"
+              "status": "partial",
+              "notes": "`s2idle`, with four things in the way, each fixed in carlOS: the ADSP crashes at resume, taking the sound card until a reboot, unless its FastRPC daemons (`hexagonrpcd`) are stopped before the suspend; once the Bluetooth controller's firmware has crashed (on some boots), its driver's suspend step times out and every suspend fails, unless the driver is detached first; ModemManager started without `--test-quick-suspend-resume` (D-Bus activation runs it bare) turns the modem off before each suspend and loses it at resume; and nothing wakes the phone for a call or a text, as the modem's link interrupt is never a wake source (`IRQF_NO_SUSPEND`) and not routed through the PDC, which carlOS's kernel patch works around in QRTR (messages from the modem's voice and SMS services wake the system); with all four, a call wakes the phone and rings"
             },
             "usb": {
               "status": "works",

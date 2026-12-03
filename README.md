@@ -17,7 +17,7 @@ Status: `works` tested and works; `partial` works with gaps; `broken` does not w
 | Phone, system | Display | Touch | GPU | Wi-Fi | Bluetooth | Modem | Audio | Charging | Battery | Suspend | USB | Cameras | Sensors | GPS | Buttons |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Xiaomi Redmi Note 9 Pro Max (`excalibur`), Ubuntu Touch 24.04-2.2 | works | works | works | works | untested | works | untested | works | untested | untested | untested | reported | untested | untested | untested |
-| Xiaomi Redmi Note 9 Pro Max (`excalibur`), postmarketOS v26.06, Phosh | works | works | works | works | partial | partial | partial | partial | partial | works | works | partial | untested | untested | works |
+| Xiaomi Redmi Note 9 Pro Max (`excalibur`), postmarketOS v26.06, Phosh | works | works | works | works | partial | partial | partial | partial | partial | partial | works | partial | untested | untested | works |
 <!-- HARDWARE:END -->
 
 ## Add a phone
