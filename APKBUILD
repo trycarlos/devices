@@ -64,8 +64,11 @@ build() {
 }
 
 package() {
-	# What postmarketOS's installkernel does for `make zinstall`, without needing it to build.
-	install -Dm644 arch/arm64/boot/Image.gz "$pkgdir"/boot/vmlinuz
+	# What postmarketOS's installkernel does for `make zinstall`, without needing it to build: the
+	# image (an EFI zboot one, vmlinuz.efi, with this config) as /boot/vmlinuz.
+	image=arch/arm64/boot/vmlinuz.efi
+	[ -f "$image" ] || image=arch/arm64/boot/Image.gz
+	install -Dm644 "$image" "$pkgdir"/boot/vmlinuz
 	install -Dm644 System.map "$pkgdir"/boot/System.map
 	install -Dm644 .config "$pkgdir"/boot/config
 	make modules_install dtbs_install \
