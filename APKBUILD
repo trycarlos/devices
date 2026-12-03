@@ -6,7 +6,7 @@
 # the port a source only). The tree is made on the phone from the kernel's own, so a kernel update
 # keeps it current (xiaomi-excalibur-dtb; phones/xiaomi-excalibur/charging has the background).
 pkgname=carlos-xiaomi-excalibur
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=0
 pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: charging from USB-C chargers (experimental)"
 url="https://trycarlos.dev"

@@ -2,6 +2,6 @@
 rc-update del carlos-xiaomi-excalibur-dtb default >/dev/null 2>&1
 # Back to the kernel's own tree: the line, the made tree and its copy go, and the entry is rewritten.
 sed -i '/^deviceinfo_dtb="qcom\/sm7125-xiaomi-excalibur"$/d' /etc/deviceinfo 2>/dev/null
-rm -f /boot/dtbs/qcom/sm7125-xiaomi-excalibur.dtb /boot/sm7125-xiaomi-excalibur.dtb
+rm -f /boot/dtbs/qcom/sm7125-xiaomi-excalibur.dtb /boot/sm7125-xiaomi-excalibur.dtb /var/lib/carlos/device-tree-restarted
 command -v mkinitfs >/dev/null && mkinitfs >/dev/null
 exit 0

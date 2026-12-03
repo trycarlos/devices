@@ -7,10 +7,23 @@ description="carlOS: the Redmi Note 9 Pro Max's device tree, current with the ke
 
 depend() {
 	need localmount
+	# Before carlOS's session, so a first boot's one restart comes before carlOS is shown.
+	before greetd
 }
 
 start() {
 	ebegin "Making the Redmi Note 9 Pro Max's device tree current"
 	/usr/lib/carlos/xiaomi-excalibur-dtb
 	eend $?
+	# A new image's first boot runs on U-Boot's own, older tree, on which the sound card never comes
+	# up (the codec's clocks fail to be voted). Once carlOS's tree is made and in the boot entry,
+	# the phone restarts into it, once: the running tree is carlOS's when its USB-C port is dual-role.
+	role=$(tr -d '\0' < /proc/device-tree/soc@0/spmi@c440000/pmic@0/typec@1500/connector/power-role 2>/dev/null)
+	marker=/var/lib/carlos/device-tree-restarted
+	if [ "$role" != dual ] && [ -e /boot/dtbs/qcom/sm7125-xiaomi-excalibur.dtb ] && [ ! -e "$marker" ]; then
+		mkdir -p "${marker%/*}"
+		touch "$marker"
+		einfo "Restarting once into the phone's own device tree"
+		reboot
+	fi
 }
