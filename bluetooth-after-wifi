@@ -1,0 +1,12 @@
+#!/bin/sh
+# Bluetooth set up once the Wi-Fi firmware is up (wlan0 appears then, about 12 s into a boot), or
+# after 60 s: the two share the WCN399x chip. Set up at its first chance (6 s), Bluetooth's first
+# command timed out on about one boot in three ("Opcode 0x0c03 failed: -110"), and the controller's
+# firmware crashed a minute later, leaving Bluetooth off and every suspend failing until a reboot.
+# Run in the background (carlos-bluetooth), as waiting in udev held the whole boot back.
+i=0
+while [ ! -e /sys/class/net/wlan0 ] && [ "$i" -lt 120 ]; do
+	sleep 0.5
+	i=$((i + 1))
+done
+exec modprobe hci_uart

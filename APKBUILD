@@ -8,10 +8,12 @@
 # And the cameras probed again when they miss their first try (camera-reprobe); the ADSP's audio
 # service loaded late enough to find its clocks (carlos-q6afe.conf); the sound card opened in 16-bit,
 # as 24-bit plays silence (50-carlos-xiaomi-excalibur.conf, a WirePlumber rule), and the bottom
-# microphone switched on as the card appears (91-carlos-xiaomi-excalibur-mic.rules).
+# microphone switched on as the card appears (91-carlos-xiaomi-excalibur-mic.rules). And Bluetooth
+# set up once Wi-Fi is up (carlos-bluetooth): set up at its first chance, it failed on about one boot
+# in three.
 # phones/xiaomi-excalibur/camera and charging have the background.
 pkgname=carlos-xiaomi-excalibur
-pkgver=0.1.5
+pkgver=0.1.6
 pkgrel=0
 pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: its device tree, cameras and sound (experimental)"
 url="https://trycarlos.dev"
@@ -21,7 +23,8 @@ depends="alsa-utils dtc device-xiaomi-miatoll openrc wireplumber"
 install="$pkgname.post-install $pkgname.post-upgrade $pkgname.post-deinstall"
 triggers="$pkgname.trigger=/boot/dtbs/qcom"
 source="usb-c.dtso xiaomi-excalibur-dtb carlos-xiaomi-excalibur-dtb.initd camera-reprobe carlos-camera-reprobe.initd carlos-q6afe.conf
-	50-carlos-xiaomi-excalibur.conf 91-carlos-xiaomi-excalibur-mic.rules"
+	50-carlos-xiaomi-excalibur.conf 91-carlos-xiaomi-excalibur-mic.rules
+	carlos-hci-uart.conf bluetooth-after-wifi carlos-bluetooth.initd"
 options="!check"
 
 package() {
@@ -35,4 +38,7 @@ package() {
 		"$pkgdir"/usr/share/wireplumber/wireplumber.conf.d/50-carlos-xiaomi-excalibur.conf
 	install -Dm644 "$srcdir"/91-carlos-xiaomi-excalibur-mic.rules \
 		"$pkgdir"/usr/lib/udev/rules.d/91-carlos-xiaomi-excalibur-mic.rules
+	install -Dm644 "$srcdir"/carlos-hci-uart.conf "$pkgdir"/etc/modprobe.d/carlos-hci-uart.conf
+	install -Dm755 "$srcdir"/bluetooth-after-wifi "$pkgdir"/usr/lib/carlos/bluetooth-after-wifi
+	install -Dm755 "$srcdir"/carlos-bluetooth.initd "$pkgdir"/etc/init.d/carlos-bluetooth
 }

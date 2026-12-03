@@ -1,0 +1,12 @@
+#!/sbin/openrc-run
+# Bluetooth's UART driver loaded once the Wi-Fi firmware is up, in the background
+# (/usr/lib/carlos/bluetooth-after-wifi).
+
+description="carlOS: Bluetooth set up once Wi-Fi is up"
+command=/usr/lib/carlos/bluetooth-after-wifi
+command_background=yes
+pidfile=/run/carlos-bluetooth.pid
+
+depend() {
+	after modules
+}
