@@ -1,0 +1,116 @@
+--- a/net/qrtr/af_qrtr.c
++++ b/net/qrtr/af_qrtr.c
+@@ -8,6 +8,7 @@
+ #include <linux/qrtr.h>
+ #include <linux/termios.h>	/* For TIOCINQ/OUTQ */
+ #include <linux/spinlock.h>
++#include <linux/suspend.h>
+ #include <linux/wait.h>
+ 
+ #include <net/sock.h>
+@@ -511,6 +512,15 @@
+ 	if (cb->dst_port != QRTR_PORT_CTRL && cb->type != QRTR_TYPE_DATA &&
+ 	    cb->type != QRTR_TYPE_RESUME_TX)
+ 		goto err;
++
++	/* A call or a text from a modem wakes the system while it suspends or sleeps. */
++	if (cb->type == QRTR_TYPE_DATA &&
++	    qrtr_ns_wakes(cb->src_node, cb->src_port)) {
++		if (pm_suspend_target_state != PM_SUSPEND_ON)
++			pr_info("qrtr: waking the system for a message from %u:%u\n",
++				cb->src_node, cb->src_port);
++		pm_system_wakeup();
++	}
+ 
+ 	skb_put_data(skb, data + hdrlen, size);
+ 
+--- a/net/qrtr/ns.c
++++ b/net/qrtr/ns.c
+@@ -69,6 +69,57 @@
+ 	struct xarray servers;
+ };
+ 
++/*
++ * The remote ports whose messages wake the system from suspend: a modem's voice and SMS
++ * services, so a call or a text wakes the phone, while the modem's other indications (its data
++ * connection's, every few seconds) arrive without waking it. Written by the name server alone,
++ * read without a lock from the receive path, which may run in interrupt context.
++ */
++#define QRTR_NS_WAKE_SERVICE_WMS	5
++#define QRTR_NS_WAKE_SERVICE_VOICE	9
++#define QRTR_NS_WAKE_SLOTS		4
++#define QRTR_NS_WAKE_KEY(node, port)	(BIT_ULL(63) | ((u64)(node) << 32) | (port))
++
++static u64 qrtr_ns_wake_ports[QRTR_NS_WAKE_SLOTS];
++
++static void qrtr_ns_wake_set(unsigned int service, unsigned int node,
++			     unsigned int port, bool on)
++{
++	u64 key = QRTR_NS_WAKE_KEY(node, port);
++	int i;
++
++	if (service != QRTR_NS_WAKE_SERVICE_WMS &&
++	    service != QRTR_NS_WAKE_SERVICE_VOICE)
++		return;
++
++	for (i = 0; i < QRTR_NS_WAKE_SLOTS; i++) {
++		if (READ_ONCE(qrtr_ns_wake_ports[i]) == key) {
++			if (!on)
++				WRITE_ONCE(qrtr_ns_wake_ports[i], 0);
++			return;
++		}
++	}
++	if (!on)
++		return;
++	for (i = 0; i < QRTR_NS_WAKE_SLOTS; i++) {
++		if (!READ_ONCE(qrtr_ns_wake_ports[i])) {
++			WRITE_ONCE(qrtr_ns_wake_ports[i], key);
++			return;
++		}
++	}
++}
++
++bool qrtr_ns_wakes(unsigned int node, unsigned int port)
++{
++	u64 key = QRTR_NS_WAKE_KEY(node, port);
++	int i;
++
++	for (i = 0; i < QRTR_NS_WAKE_SLOTS; i++)
++		if (READ_ONCE(qrtr_ns_wake_ports[i]) == key)
++			return true;
++	return false;
++}
++
+ static struct qrtr_node *node_get(unsigned int node_id)
+ {
+ 	struct qrtr_node *node;
+@@ -250,9 +301,12 @@
+ 			       srv->service, srv->instance, xa_err(old));
+ 			goto err;
+ 		} else {
++			qrtr_ns_wake_set(old->service, old->node, old->port,
++					 false);
+ 			kfree(old);
+ 		}
+ 	}
++	qrtr_ns_wake_set(srv->service, srv->node, srv->port, true);
+ 
+ 	trace_qrtr_ns_server_add(srv->service, srv->instance,
+ 				 srv->node, srv->port);
+@@ -275,6 +329,7 @@
+ 		return -ENOENT;
+ 
+ 	xa_erase(&node->servers, port);
++	qrtr_ns_wake_set(srv->service, srv->node, srv->port, false);
+ 
+ 	/* Broadcast the removal of local servers */
+ 	if (srv->node == qrtr_ns.local_node && bcast)
+--- a/net/qrtr/qrtr.h
++++ b/net/qrtr/qrtr.h
+@@ -33,4 +33,6 @@
+ 
+ void qrtr_ns_remove(void);
+ 
++bool qrtr_ns_wakes(unsigned int node, unsigned int port);
++
+ #endif
