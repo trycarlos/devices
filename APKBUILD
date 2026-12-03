@@ -13,7 +13,7 @@
 pkgname=carlos-xiaomi-excalibur
 pkgver=0.1.5
 pkgrel=0
-pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: its device tree (cameras, USB-C charging), the cameras' probe and its sound (experimental)"
+pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: its device tree, cameras and sound (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
 license="MIT"
