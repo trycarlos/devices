@@ -1,0 +1,4 @@
+# The bottom microphone's SoundWire port switched on as the sound card appears. The UCM profile does
+# it in Mic1's enable sequence, which PipeWire never runs on this card: without it the microphone
+# records zeros. Runs after 90-alsa-restore.rules, which plays the card's boot sequence.
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{id}=="Xiaomimiatoll", RUN+="/usr/bin/amixer -q -c %n cset 'name=ADC1 Switch' 1"

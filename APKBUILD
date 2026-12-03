@@ -7,7 +7,8 @@
 # kernel's own tree with the USB-C change made on the phone; a first boot restarts once into it.
 # And the cameras probed again when they miss their first try (camera-reprobe); the ADSP's audio
 # service loaded late enough to find its clocks (carlos-q6afe.conf); the sound card opened in 16-bit,
-# as 24-bit plays silence (50-carlos-xiaomi-excalibur.conf, a WirePlumber rule).
+# as 24-bit plays silence (50-carlos-xiaomi-excalibur.conf, a WirePlumber rule), and the bottom
+# microphone switched on as the card appears (91-carlos-xiaomi-excalibur-mic.rules).
 # phones/xiaomi-excalibur/camera and charging have the background.
 pkgname=carlos-xiaomi-excalibur
 pkgver=0.1.5
@@ -16,11 +17,11 @@ pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: its device tree (cameras, US
 url="https://trycarlos.dev"
 arch="noarch"
 license="MIT"
-depends="dtc device-xiaomi-miatoll openrc wireplumber"
+depends="alsa-utils dtc device-xiaomi-miatoll openrc wireplumber"
 install="$pkgname.post-install $pkgname.post-upgrade $pkgname.post-deinstall"
 triggers="$pkgname.trigger=/boot/dtbs/qcom"
 source="usb-c.dtso xiaomi-excalibur-dtb carlos-xiaomi-excalibur-dtb.initd camera-reprobe carlos-camera-reprobe.initd carlos-q6afe.conf
-	50-carlos-xiaomi-excalibur.conf"
+	50-carlos-xiaomi-excalibur.conf 91-carlos-xiaomi-excalibur-mic.rules"
 options="!check"
 
 package() {
@@ -32,4 +33,6 @@ package() {
 	install -Dm644 "$srcdir"/carlos-q6afe.conf "$pkgdir"/etc/modprobe.d/carlos-q6afe.conf
 	install -Dm644 "$srcdir"/50-carlos-xiaomi-excalibur.conf \
 		"$pkgdir"/usr/share/wireplumber/wireplumber.conf.d/50-carlos-xiaomi-excalibur.conf
+	install -Dm644 "$srcdir"/91-carlos-xiaomi-excalibur-mic.rules \
+		"$pkgdir"/usr/lib/udev/rules.d/91-carlos-xiaomi-excalibur-mic.rules
 }
