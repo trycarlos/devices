@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+# The cameras on the macro's CCI bus (s5k5e9, gc8034) sometimes miss every try of their probe at
+# boot, and a probe some seconds later finds them: /usr/lib/carlos/camera-reprobe binds each driver
+# again until its camera is bound, five times, 10 s apart, in the background.
+
+description="carlOS: the cameras probed again when they did not answer at boot"
+command=/usr/lib/carlos/camera-reprobe
+command_background=yes
+pidfile=/run/carlos-camera-reprobe.pid
+
+depend() {
+	after modules udev-settle
+}
