@@ -8,7 +8,7 @@
 # And the cameras probed again when they miss their first try (camera-reprobe).
 # phones/xiaomi-excalibur/camera and charging have the background.
 pkgname=carlos-xiaomi-excalibur
-pkgver=0.1.3
+pkgver=0.1.4
 pkgrel=0
 pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: its device tree (cameras, USB-C charging) and the cameras' probe (experimental)"
 url="https://trycarlos.dev"
@@ -17,7 +17,7 @@ license="MIT"
 depends="dtc device-xiaomi-miatoll openrc"
 install="$pkgname.post-install $pkgname.post-upgrade $pkgname.post-deinstall"
 triggers="$pkgname.trigger=/boot/dtbs/qcom"
-source="usb-c.dtso xiaomi-excalibur-dtb carlos-xiaomi-excalibur-dtb.initd camera-reprobe carlos-camera-reprobe.initd"
+source="usb-c.dtso xiaomi-excalibur-dtb carlos-xiaomi-excalibur-dtb.initd camera-reprobe carlos-camera-reprobe.initd carlos-q6afe.conf"
 options="!check"
 
 package() {
@@ -26,4 +26,5 @@ package() {
 	install -Dm755 "$srcdir"/carlos-xiaomi-excalibur-dtb.initd "$pkgdir"/etc/init.d/carlos-xiaomi-excalibur-dtb
 	install -Dm755 "$srcdir"/camera-reprobe "$pkgdir"/usr/lib/carlos/camera-reprobe
 	install -Dm755 "$srcdir"/carlos-camera-reprobe.initd "$pkgdir"/etc/init.d/carlos-camera-reprobe
+	install -Dm644 "$srcdir"/carlos-q6afe.conf "$pkgdir"/etc/modprobe.d/carlos-q6afe.conf
 }
