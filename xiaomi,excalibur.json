@@ -1,0 +1,12 @@
+{
+  "name" : "xiaomi,excalibur",
+  "parent-name" : "default",
+  "profiles" : [
+    {
+      "name" : "quiet",
+      "feedbacks" : [
+        { "event-name" : "carlos-tap", "type" : "VibraRumble", "duration" : 100 }
+      ]
+    }
+  ]
+}

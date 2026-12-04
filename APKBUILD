@@ -14,7 +14,7 @@
 # phones/xiaomi-excalibur/camera and charging have the background.
 pkgname=carlos-xiaomi-excalibur
 pkgver=0.1.6
-pkgrel=0
+pkgrel=1
 pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: its device tree, cameras and sound (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
@@ -24,7 +24,7 @@ install="$pkgname.post-install $pkgname.post-upgrade $pkgname.post-deinstall"
 triggers="$pkgname.trigger=/boot/dtbs/qcom"
 source="usb-c.dtso xiaomi-excalibur-dtb carlos-xiaomi-excalibur-dtb.initd camera-reprobe carlos-camera-reprobe.initd carlos-q6afe.conf
 	50-carlos-xiaomi-excalibur.conf 91-carlos-xiaomi-excalibur-mic.rules
-	carlos-hci-uart.conf bluetooth-after-wifi carlos-bluetooth.initd"
+	carlos-hci-uart.conf bluetooth-after-wifi carlos-bluetooth.initd xiaomi,excalibur.json"
 options="!check"
 
 package() {
@@ -41,4 +41,8 @@ package() {
 	install -Dm644 "$srcdir"/carlos-hci-uart.conf "$pkgdir"/etc/modprobe.d/carlos-hci-uart.conf
 	install -Dm755 "$srcdir"/bluetooth-after-wifi "$pkgdir"/usr/lib/carlos/bluetooth-after-wifi
 	install -Dm755 "$srcdir"/carlos-bluetooth.initd "$pkgdir"/etc/init.d/carlos-bluetooth
+	# feedbackd's theme for this phone's haptics (a DRV2624): carlOS's tap, a 100 ms rumble, since
+	# the default theme's 7 ms button pulse is too faint for this motor to move. Silent mode keeps
+	# it still, as it does every vibration of the quiet profile.
+	install -Dm644 "$srcdir"/xiaomi,excalibur.json "$pkgdir"/usr/share/feedbackd/themes/xiaomi,excalibur.json
 }
