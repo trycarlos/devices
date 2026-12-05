@@ -110,7 +110,7 @@
             },
             "modem": {
               "status": "partial",
-              "notes": "data works with upstream `tqftpserv`: LTE, IPv4 and IPv6, ~28 Mbit/s down, reconnects after reboot; SMS works both ways; calls connect, call audio not tested (`q6voiced` is probably needed)",
+              "notes": "data works with upstream `tqftpserv`: LTE, IPv4 and IPv6, ~28 Mbit/s down, reconnects after reboot; SMS works both ways; calls connect, call audio not tested (`q6voiced` is probably needed); the IPA's runtime suspend can hang (6.14.7), mobile data then carrying nothing and every network change (NetworkManager, `ip`) waiting on it until a forced restart, so carlOS keeps the IPA from runtime suspend (`92-carlos-xiaomi-excalibur-ipa.rules`); the phone's own suspend still works with it",
               "guide": "qualcomm-modem-debugging.md"
             },
             "audio": {
