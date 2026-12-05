@@ -10,11 +10,12 @@
 # as 24-bit plays silence (50-carlos-xiaomi-excalibur.conf, a WirePlumber rule), and the bottom
 # microphone switched on as the card appears (91-carlos-xiaomi-excalibur-mic.rules). And Bluetooth
 # set up once Wi-Fi is up (carlos-bluetooth): set up at its first chance, it failed on about one boot
-# in three.
+# in three. And the modem's data path kept from its runtime suspend, which could hang and take mobile
+# data and every network change with it (92-carlos-xiaomi-excalibur-ipa.rules).
 # phones/xiaomi-excalibur/camera and charging have the background.
 pkgname=carlos-xiaomi-excalibur
 pkgver=0.1.6
-pkgrel=1
+pkgrel=3
 pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: its device tree, cameras and sound (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
@@ -23,7 +24,7 @@ depends="alsa-utils dtc device-xiaomi-miatoll openrc wireplumber"
 install="$pkgname.post-install $pkgname.post-upgrade $pkgname.post-deinstall"
 triggers="$pkgname.trigger=/boot/dtbs/qcom"
 source="usb-c.dtso xiaomi-excalibur-dtb carlos-xiaomi-excalibur-dtb.initd camera-reprobe carlos-camera-reprobe.initd carlos-q6afe.conf
-	50-carlos-xiaomi-excalibur.conf 91-carlos-xiaomi-excalibur-mic.rules
+	50-carlos-xiaomi-excalibur.conf 91-carlos-xiaomi-excalibur-mic.rules 92-carlos-xiaomi-excalibur-ipa.rules
 	carlos-hci-uart.conf bluetooth-after-wifi carlos-bluetooth.initd xiaomi,excalibur.json"
 options="!check"
 
@@ -38,6 +39,8 @@ package() {
 		"$pkgdir"/usr/share/wireplumber/wireplumber.conf.d/50-carlos-xiaomi-excalibur.conf
 	install -Dm644 "$srcdir"/91-carlos-xiaomi-excalibur-mic.rules \
 		"$pkgdir"/usr/lib/udev/rules.d/91-carlos-xiaomi-excalibur-mic.rules
+	install -Dm644 "$srcdir"/92-carlos-xiaomi-excalibur-ipa.rules \
+		"$pkgdir"/usr/lib/udev/rules.d/92-carlos-xiaomi-excalibur-ipa.rules
 	install -Dm644 "$srcdir"/carlos-hci-uart.conf "$pkgdir"/etc/modprobe.d/carlos-hci-uart.conf
 	install -Dm755 "$srcdir"/bluetooth-after-wifi "$pkgdir"/usr/lib/carlos/bluetooth-after-wifi
 	install -Dm755 "$srcdir"/carlos-bluetooth.initd "$pkgdir"/etc/init.d/carlos-bluetooth

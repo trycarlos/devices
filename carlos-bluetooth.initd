@@ -1,12 +1,20 @@
 #!/sbin/openrc-run
 # Bluetooth's UART driver loaded once the Wi-Fi firmware is up, in the background
-# (/usr/lib/carlos/bluetooth-after-wifi).
+# (/usr/lib/carlos/bluetooth-after-wifi). A one-shot: the wait ends with the driver loaded, so
+# nothing stays running for OpenRC to watch (as a daemon it read "crashed" once the wait was over).
 
 description="carlOS: Bluetooth set up once Wi-Fi is up"
-command=/usr/lib/carlos/bluetooth-after-wifi
-command_background=yes
-pidfile=/run/carlos-bluetooth.pid
 
 depend() {
 	after modules
+}
+
+start() {
+	ebegin "Setting up Bluetooth once Wi-Fi is up"
+	/usr/lib/carlos/bluetooth-after-wifi > /dev/null 2>&1 < /dev/null &
+	eend 0
+}
+
+stop() {
+	return 0
 }
