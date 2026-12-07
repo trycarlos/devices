@@ -91,7 +91,7 @@ After the first boot, for Chromium and web apps: `gsettings set sm.puri.phoc sca
 | USB (networking, roles) | untested | works: USB networking and SSH work (tested with the stock source-only port, not yet with the dual-role tree); dual-role with the excalibur device tree ([fix](devicetree/)) |
 | Cameras | reported: listed as working by UBports | partial: the 8 MP ultrawide on GC8034 units and the 5 MP macro work; main, depth and front don't ([guide](../../skills/carlos/references/guides/mainline-camera.md)) ([fix](camera/)) |
 | Sensors, rotation | untested | untested: sensor service runs; rotation not tested |
-| GPS, NFC, fingerprint | untested | untested: the family's postmarketOS wiki lists them as not working |
+| GPS, NFC, fingerprint | untested | partial: GPS works, indoors too, once the modem's GNSS engine is unlocked (carlos-gnss); fingerprint can't: the sensor (FPC or Goodix, by unit) is read by TrustZone, and Linux only powers it; NFC untested |
 | Buttons, vibration, headset jack | untested | works: detected (drv2624 haptics) |
 <!-- HARDWARE:END -->
 

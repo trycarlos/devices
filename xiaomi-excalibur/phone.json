@@ -128,8 +128,8 @@
           "notes": "sensor service runs; rotation not tested"
         },
         "gps": {
-          "status": "untested",
-          "notes": "the family's postmarketOS wiki lists them as not working"
+          "status": "partial",
+          "notes": "GPS works, indoors too, once the modem's GNSS engine is unlocked (carlos-gnss); fingerprint can't: the sensor (FPC or Goodix, by unit) is read by TrustZone, and Linux only powers it; NFC untested"
         },
         "buttons": {
           "status": "works",
