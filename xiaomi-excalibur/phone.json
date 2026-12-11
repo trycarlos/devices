@@ -91,7 +91,7 @@
         },
         "modem": {
           "status": "partial",
-          "notes": "data works with upstream `tqftpserv`: LTE, IPv4 and IPv6, ~28 Mbit/s down, reconnects after reboot; SMS works both ways; calls connect, call audio not tested (`q6voiced` is probably needed); the IPA's runtime suspend can hang (6.14.7), mobile data then carrying nothing and every network change (NetworkManager, `ip`) waiting on it until a forced restart, so carlOS keeps the IPA from runtime suspend (`92-carlos-xiaomi-excalibur-ipa.rules`); the phone's own suspend still works with it",
+          "notes": "data works with upstream `tqftpserv`: LTE, IPv4 and IPv6, ~28 Mbit/s down, reconnects after reboot; SMS works both ways; calls connect, call audio not tested (`q6voiced` is probably needed); the IPA's runtime suspend can hang (6.14.7), mobile data then carrying nothing and every network change (NetworkManager, `ip`) waiting on it until a forced restart, so carlOS keeps the IPA from runtime suspend (`92-carlos-xiaomi-excalibur-ipa.rules`); the phone's own suspend still works with it With carlOS's kernel (linux-postmarketos-qcom-sm7125 r12: the q6voice drivers and the VoiceMMode1 link) and q6voiced on hw:0,6, call audio works both ways on the loudspeaker (2026-12-11), once the uplink's DSP chain is the plain one (`VoiceMMode1 TX Topology` 0x10F70; the default echo canceller sends silence without calibration) and the call routes are on before the call is active; the earpiece is not routed yet.",
           "guide": "qualcomm-modem-debugging.md"
         },
         "audio": {
