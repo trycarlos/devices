@@ -182,11 +182,9 @@
  * Call audio (q6voice): the MVM/CVS/CVP APR services, the VoiceMMode1 front
  * end on the sound card, and the codec-DMA ports the voice DAI can reach.
  *
- * sc7180.dtsi's APR node has no label, so it is extended by path. The three
- * MultiMedia links are the card's only front ends today; VoiceMMode1 follows
- * them as PCM device 3 (the I2S and WCD links are DPCM back ends and create
- * no PCM device). q6voiced and the Voice Call UCM use hw:0,3, and calls.ts's
- * voice-device check has to look for pcm3p rather than pcm6p.
+ * sc7180.dtsi's APR node has no label, so it is extended by path. The card
+ * numbers VoiceMMode1 as its PCM device 6 (seen on the phone: 00-06), so
+ * q6voiced uses hw:0,6; the backend finds the stream by its name.
  *
  * qcom,cvd-v2.3 selects the CVD 2.3 initialization sequence. It matches the
  * newer Qualcomm devices (SDM670, and SDM845's OnePlus port); if a call

@@ -11,7 +11,7 @@
 # every few seconds, would keep the phone awake), and a call's sound (q6voice.patch: the q6voice
 # drivers for the DSP's voice services, from msm8916-, msm8953- and sdm670-mainline's series for
 # 6.14, with the codec-DMA ports this phone's microphone and earpiece use; the device tree adds
-# the MVM, CVS and CVP services and the VoiceMMode1 link, the card's PCM 3). Its higher release
+# the MVM, CVS and CVP services and the VoiceMMode1 link, the card's PCM 6). Its higher release
 # replaces postmarketOS's r0 from carlOS's repository; when postmarketOS moves to a newer kernel,
 # this follows it with the same changes.
 _flavor="postmarketos-qcom-sm7125"
