@@ -8,13 +8,16 @@
 # tree (sm7125-xiaomi-excalibur.dts: the cameras and the USB-C port dual-role), and a call or a text
 # waking the phone from suspend (qrtr-wake.patch: messages from the modem's voice and SMS services
 # wake the system; the modem's link interrupt is never a wake source, and its other indications,
-# every few seconds, would keep the phone awake). Its higher release
+# every few seconds, would keep the phone awake), and a call's sound (q6voice.patch: the q6voice
+# drivers for the DSP's voice services, from msm8916-, msm8953- and sdm670-mainline's series for
+# 6.14, with the codec-DMA ports this phone's microphone and earpiece use; the device tree adds
+# the MVM, CVS and CVP services and the VoiceMMode1 link, the card's PCM 3). Its higher release
 # replaces postmarketOS's r0 from carlOS's repository; when postmarketOS moves to a newer kernel,
 # this follows it with the same changes.
 _flavor="postmarketos-qcom-sm7125"
 pkgname=linux-$_flavor
 pkgver=6.14.7
-pkgrel=11
+pkgrel=12
 pkgdesc="Mainline Kernel fork for SM7125 devices, with carlOS's camera support for the Redmi Note 9 Pro Max"
 arch="aarch64"
 _carch="arm64"
@@ -44,6 +47,7 @@ source="
 	camss-csiphy-fix.patch
 	s5k5e9-probe-retry.patch
 	qrtr-wake.patch
+	q6voice.patch
 	gc8034.c
 	gc8034-tables.inc
 	sm7125-xiaomi-excalibur.dts

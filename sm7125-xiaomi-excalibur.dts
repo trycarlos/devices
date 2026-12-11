@@ -10,6 +10,7 @@
 /dts-v1/;
 
 #include "sm7125-xiaomi-joyeuse.dtsi"
+#include <dt-bindings/sound/qcom,q6voice.h>
 
 / {
 	model = "Xiaomi Redmi Note 9 Pro Max";
@@ -174,5 +175,60 @@
 		sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_DUAL_ROLE |
 				PDO_FIXED_USB_COMM | PDO_FIXED_DATA_SWAP)>;
 		op-sink-microwatt = <10000000>;
+	};
+};
+
+/*
+ * Call audio (q6voice): the MVM/CVS/CVP APR services, the VoiceMMode1 front
+ * end on the sound card, and the codec-DMA ports the voice DAI can reach.
+ *
+ * sc7180.dtsi's APR node has no label, so it is extended by path. The three
+ * MultiMedia links are the card's only front ends today; VoiceMMode1 follows
+ * them as PCM device 3 (the I2S and WCD links are DPCM back ends and create
+ * no PCM device). q6voiced and the Voice Call UCM use hw:0,3, and calls.ts's
+ * voice-device check has to look for pcm3p rather than pcm6p.
+ *
+ * qcom,cvd-v2.3 selects the CVD 2.3 initialization sequence. It matches the
+ * newer Qualcomm devices (SDM670, and SDM845's OnePlus port); if a call
+ * fails to start, remove the property to fall back to the 0.0 sequence.
+ */
+&{/soc@0/remoteproc@62400000/glink-edge/apr} {
+	q6mvm: service@9 {
+		compatible = "qcom,q6mvm";
+		reg = <APR_SVC_ADSP_MVM>;
+
+		q6voicedai: dais {
+			compatible = "qcom,q6voice-dais";
+			qcom,cvd-v2.3;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			#sound-dai-cells = <1>;
+		};
+	};
+
+	q6cvs: service@a {
+		compatible = "qcom,q6cvs";
+		reg = <APR_SVC_ADSP_CVS>;
+	};
+
+	q6cvp: service@b {
+		compatible = "qcom,q6cvp";
+		reg = <APR_SVC_ADSP_CVP>;
+	};
+};
+
+&q6voicedai {
+	dai@1 {
+		reg = <VOICEMMODE1>;
+	};
+};
+
+&sound {
+	voicemmode1-dai-link {
+		link-name = "VoiceMMode1";
+
+		cpu {
+			sound-dai = <&q6voicedai VOICEMMODE1>;
+		};
 	};
 };
