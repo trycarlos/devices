@@ -12,7 +12,7 @@
 # set up once Wi-Fi is up (carlos-bluetooth): set up at its first chance, it failed on about one boot
 # in three. And the modem's data path kept from its runtime suspend, which could hang and take mobile
 # data and every network change with it (92-carlos-xiaomi-excalibur-ipa.rules).
-# And a call's sound: q6voiced opening the q6voice stream (the card's PCM 3, VoiceMMode1, from
+# And a call's sound: q6voiced opening the q6voice stream (the card's PCM 6, VoiceMMode1, from
 # carlOS's kernel) while a call is under way; the backend sets the mixer's routes.
 # phones/xiaomi-excalibur/camera and charging have the background.
 pkgname=carlos-xiaomi-excalibur
