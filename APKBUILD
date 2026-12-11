@@ -12,20 +12,22 @@
 # set up once Wi-Fi is up (carlos-bluetooth): set up at its first chance, it failed on about one boot
 # in three. And the modem's data path kept from its runtime suspend, which could hang and take mobile
 # data and every network change with it (92-carlos-xiaomi-excalibur-ipa.rules).
+# And a call's sound: q6voiced opening the q6voice stream (the card's PCM 3, VoiceMMode1, from
+# carlOS's kernel) while a call is under way; the backend sets the mixer's routes.
 # phones/xiaomi-excalibur/camera and charging have the background.
 pkgname=carlos-xiaomi-excalibur
 pkgver=0.1.6
-pkgrel=3
+pkgrel=4
 pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: its device tree, cameras and sound (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
 license="MIT"
-depends="alsa-utils dtc device-xiaomi-miatoll openrc wireplumber"
+depends="alsa-utils dtc device-xiaomi-miatoll openrc q6voiced q6voiced-openrc wireplumber"
 install="$pkgname.post-install $pkgname.post-upgrade $pkgname.post-deinstall"
 triggers="$pkgname.trigger=/boot/dtbs/qcom"
 source="usb-c.dtso xiaomi-excalibur-dtb carlos-xiaomi-excalibur-dtb.initd camera-reprobe carlos-camera-reprobe.initd carlos-q6afe.conf
 	50-carlos-xiaomi-excalibur.conf 91-carlos-xiaomi-excalibur-mic.rules 92-carlos-xiaomi-excalibur-ipa.rules
-	carlos-hci-uart.conf bluetooth-after-wifi carlos-bluetooth.initd xiaomi,excalibur.json"
+	carlos-hci-uart.conf bluetooth-after-wifi carlos-bluetooth.initd xiaomi,excalibur.json q6voiced.conf"
 options="!check"
 
 package() {
@@ -42,6 +44,7 @@ package() {
 	install -Dm644 "$srcdir"/92-carlos-xiaomi-excalibur-ipa.rules \
 		"$pkgdir"/usr/lib/udev/rules.d/92-carlos-xiaomi-excalibur-ipa.rules
 	install -Dm644 "$srcdir"/carlos-hci-uart.conf "$pkgdir"/etc/modprobe.d/carlos-hci-uart.conf
+	install -Dm644 "$srcdir"/q6voiced.conf "$pkgdir"/etc/conf.d/q6voiced
 	install -Dm755 "$srcdir"/bluetooth-after-wifi "$pkgdir"/usr/lib/carlos/bluetooth-after-wifi
 	install -Dm755 "$srcdir"/carlos-bluetooth.initd "$pkgdir"/etc/init.d/carlos-bluetooth
 	# feedbackd's theme for this phone's haptics (a DRV2624): carlOS's tap, a 100 ms rumble, since
