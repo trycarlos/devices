@@ -11,13 +11,14 @@
 # every few seconds, would keep the phone awake), and a call's sound (q6voice.patch: the q6voice
 # drivers for the DSP's voice services, from msm8916-, msm8953- and sdm670-mainline's series for
 # 6.14, with the codec-DMA ports this phone's microphone and earpiece use; the device tree adds
-# the MVM, CVS and CVP services and the VoiceMMode1 link, the card's PCM 6). Its higher release
+# the MVM, CVS and CVP services and the VoiceMMode1 link, the card's PCM 6; q6voice-reroute.patch: a
+# call under way follows the route the mixer sets, the earpiece or the loudspeaker). Its higher release
 # replaces postmarketOS's r0 from carlOS's repository; when postmarketOS moves to a newer kernel,
 # this follows it with the same changes.
 _flavor="postmarketos-qcom-sm7125"
 pkgname=linux-$_flavor
 pkgver=6.14.7
-pkgrel=12
+pkgrel=13
 pkgdesc="Mainline Kernel fork for SM7125 devices, with carlOS's camera support for the Redmi Note 9 Pro Max"
 arch="aarch64"
 _carch="arm64"
@@ -48,6 +49,7 @@ source="
 	s5k5e9-probe-retry.patch
 	qrtr-wake.patch
 	q6voice.patch
+	q6voice-reroute.patch
 	gc8034.c
 	gc8034-tables.inc
 	sm7125-xiaomi-excalibur.dts
