@@ -33,11 +33,14 @@ bw /bin/sh -euc '
     for pkg in $(ls /work/devices); do
       cd /work/devices/$pkg
       case " $(set +u; CARCH=$target; . ./APKBUILD; echo $arch) " in *" all "*|*" noarch "*|*" $target "*) ;; *) continue ;; esac
-      apk=$(set +u; CARCH=$target; . ./APKBUILD; echo "$pkgname-$pkgver-r$pkgrel.apk")
+      # The package and its subpackages (tqftpserv-openrc, ...) at this version.
+      apks=$(set +u; CARCH=$target; . ./APKBUILD; for name in $pkgname $subpackages; do echo "${name%%:*}-$pkgver-r$pkgrel.apk"; done)
       mkdir -p /work/repo/devices/$target
-      if [ -f "/work/cache/$target/$apk" ]; then
-        cp "/work/cache/$target/$apk" /work/repo/devices/$target/
-        echo "$apk: reused from the last build"
+      cached=1
+      for apk in $apks; do [ -f "/work/cache/$target/$apk" ] || cached=0; done
+      if [ "$cached" = 1 ]; then
+        for apk in $apks; do cp "/work/cache/$target/$apk" /work/repo/devices/$target/; done
+        echo "$pkg: reused from the last build ($(echo $apks | wc -w) packages)"
         continue
       fi
       makedeps=$(set +u; CARCH=$target; . ./APKBUILD; echo $makedepends)
