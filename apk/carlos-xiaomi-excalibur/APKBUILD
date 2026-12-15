@@ -14,7 +14,7 @@
 # data and every network change with it (92-carlos-xiaomi-excalibur-ipa.rules).
 # And a call's sound: q6voiced opening the q6voice stream (the card's PCM 6, VoiceMMode1, from
 # carlOS's kernel) while a call is under way; the backend sets the mixer's routes.
-# phones/xiaomi-excalibur/camera and charging have the background.
+# xiaomi-excalibur/camera and charging have the background.
 pkgname=carlos-xiaomi-excalibur
 pkgver=0.1.6
 pkgrel=4

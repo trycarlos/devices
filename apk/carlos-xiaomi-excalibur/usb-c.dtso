@@ -1,5 +1,5 @@
 // The USB-C port dual-role, preferring sink, so a USB-C charger turns its output on (the family's
-// tree makes it a source only). phones/xiaomi-excalibur/devicetree has the whole tree's change.
+// tree makes it a source only). xiaomi-excalibur/devicetree has the whole tree's change.
 /dts-v1/;
 /plugin/;
 

@@ -1,0 +1,42 @@
+#!/bin/sh
+# scripts/build [OUT]: builds the device packages (apk/*) for aarch64 and x86_64 and signs them
+# and their index with carlOS's package key. The signed repository lands in OUT/devices/<arch>
+# (OUT is ~/devices-packages/alpine/v3.24 by default), which scripts/publish publishes at
+# https://packages.trycarlos.dev/alpine/v3.24/devices.
+#
+# It runs on the Mac that builds carlOS's packages and uses that machine's infrastructure, never
+# another repository's files: the Alpine VM packages are built in (~/VMs/carlos-pmb, ssh on
+# 127.0.0.1:2242 with the VM's key; start it with `distribution/scripts/pmb-vm up` in a carlOS
+# checkout) and the package key in ~/.carlos-keys/apk. A package already built at the same
+# version (the kernel takes an hour) is reused from OUT.
+set -eu
+cd "$(dirname "$0")/.."
+out=${1:-$HOME/devices-packages/alpine/v3.24}
+vmdir=${CARLOS_VM_DIR:-$HOME/VMs/carlos-pmb}
+port=${CARLOS_VM_PORT:-2242}
+key=${CARLOS_KEYS:-$HOME/.carlos-keys}/apk/carlos-packages.rsa
+[ -f "$key" ] || { echo "no package key at $key" >&2; exit 1; }
+vm() {
+  ssh -q -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+    -o ConnectTimeout=5 -o ServerAliveInterval=30 -i "$vmdir/key" -p "$port" alpine@127.0.0.1 "$@"
+}
+vm true || { echo "the Alpine VM does not answer on 127.0.0.1:$port: start it with distribution/scripts/pmb-vm up in a carlOS checkout" >&2; exit 1; }
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$stage/devices"
+cp -R apk/* "$stage/devices/"
+for arch in aarch64 x86_64; do
+  mkdir -p "$stage/cache/$arch"
+  cp "$out/devices/$arch/"*.apk "$stage/cache/$arch/" 2>/dev/null || true
+done
+cp "$key" "$key.pub" "$stage/"
+COPYFILE_DISABLE=1 tar --no-xattrs -c -C "$stage" . | vm 'rm -rf /tmp/devices-apk && mkdir -m 700 /tmp/devices-apk && tar -x -C /tmp/devices-apk'
+status=0
+vm 'sh -s' < scripts/abuild-in-vm.sh || status=$?
+if [ "$status" -eq 0 ]; then
+  rm -rf "$out/devices" && mkdir -p "$out"
+  vm 'tar -c -C /tmp/devices-apk/repo .' | tar -x -C "$out"
+  cp "$key.pub" "$out/carlos-packages.rsa.pub"
+fi
+vm 'rm -rf /tmp/devices-apk'
+[ "$status" -eq 0 ] && echo "device packages in $out/devices" || { echo "the device package build failed" >&2; exit "$status"; }

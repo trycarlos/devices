@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Regenerates the phone table and the hardware tables from every phones/<id>/phone.json.
+"""Regenerates the phone table and the hardware tables from every <id>/phone.json.
 
-Usage: python3 phones/catalogue.py
-  - phones/README.md: the lines between the CATALOGUE markers and the hardware matrix between the
+Usage: python3 catalogue.py
+  - README.md: the lines between the CATALOGUE markers and the hardware matrix between the
     HARDWARE markers
-  - phones/<id>/README.md: the hardware table between its HARDWARE markers, if it has them
-  - phones/catalogue.json: every phone and its systems, with the hardware by area
+  - <id>/README.md: the hardware table between its HARDWARE markers, if it has them
+  - catalogue.json: every phone and its systems, with the hardware by area
 
 The hardware areas and statuses below are the one list both the guides index and every phone use.
 """
@@ -42,7 +42,7 @@ STATUSES = ('works', 'partial', 'broken', 'reported', 'untested')
 
 
 def fail(message):
-    print(f"phones/catalogue.py: {message}", file=sys.stderr)
+    print(f"catalogue.py: {message}", file=sys.stderr)
     sys.exit(1)
 
 
@@ -125,7 +125,7 @@ for manifest in sorted(here.glob('*/phone.json')):
                     if entry.get('notes'):
                         cell += f": {entry['notes']}"
                     if entry.get('guide'):
-                        cell += f" ([guide](../../skills/carlos/references/guides/{entry['guide']}))"
+                        cell += f" ([guide](https://github.com/trycarlos/carlos/tree/main/skills/carlos/references/guides/{entry['guide']}))"
                     if entry.get('fix'):
                         cell += f" ([fix]({entry['fix']}/))"
                     cells.append(cell)

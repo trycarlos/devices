@@ -1,0 +1,30 @@
+#!/bin/sh
+# scripts/publish [MAC]: publishes the signed device repository scripts/build made
+# (~/devices-packages/alpine/v3.24/devices, on this machine or on MAC, user@host) at
+# https://packages.trycarlos.dev/alpine/v3.24/devices (and /v26.06/devices, postmarketOS's
+# branch name for the same release). The site is the GitHub Pages repository trycarlos/packages,
+# which carlOS publishes into too: this replaces only the devices folders and keeps the rest as
+# it is live, and carlOS's publish keeps these.
+set -eu
+mac=${1:-}
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/devices"
+if [ -n "$mac" ]; then
+  ssh -o BatchMode=yes "$mac" 'COPYFILE_DISABLE=1 tar --no-xattrs -c -C devices-packages/alpine/v3.24/devices .' | tar -x -C "$work/devices"
+else
+  cp -R "$HOME/devices-packages/alpine/v3.24/devices/." "$work/devices/"
+fi
+[ -f "$work/devices/aarch64/APKINDEX.tar.gz" ] || { echo "no device repository: run scripts/build first" >&2; exit 1; }
+git clone -q --depth 1 git@github.com:trycarlos/packages.git "$work/live"
+for branch in alpine/v3.24 v26.06; do
+  rm -rf "$work/live/$branch/devices"
+  mkdir -p "$work/live/$branch"
+  cp -R "$work/devices" "$work/live/$branch/devices"
+done
+cd "$work/live"
+git add -A
+if git diff --cached --quiet; then echo "the published device repository is already this one"; exit 0; fi
+git commit -q -m "Devices $(date -u +%Y-%m-%d)"
+git push -q origin main
+echo "published https://packages.trycarlos.dev/alpine/v3.24/devices"

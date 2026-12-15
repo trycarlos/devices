@@ -3,7 +3,7 @@
 #
 # postmarketOS's kernel for SM7125 phones (device/testing/linux-postmarketos-qcom-sm7125, the same
 # source and config) with what the Redmi Note 9 Pro Max's cameras need, as
-# phones/xiaomi-excalibur/camera explains: the CSIPHY fix in qcom-camss, a retry in the macro's
+# xiaomi-excalibur/camera explains: the CSIPHY fix in qcom-camss, a retry in the macro's
 # s5k5e9 probe, the ultrawide's GC8034 driver (ported from Rockchip's), and the phone's own device
 # tree (sm7125-xiaomi-excalibur.dts: the cameras and the USB-C port dual-role), and a call or a text
 # waking the phone from suspend (qrtr-wake.patch: messages from the modem's voice and SMS services
