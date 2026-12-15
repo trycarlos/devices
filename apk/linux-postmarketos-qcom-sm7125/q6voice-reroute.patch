@@ -1,0 +1,103 @@
+From: carlOS <packages@trycarlos.dev>
+Subject: [PATCH] ASoC: qdsp6: q6voice: a running path follows a change of its ports
+
+A call moved from the earpiece to the loudspeaker (or back) sets another RX port in the voice
+mixer while the voice stream stays open. The CVP session keeps the ports it was made with, so
+the path is stopped, the session released and made again with the current ports, the MVM
+session staying; done once the new back end runs. Nothing happens while a port is cleared:
+the mixer clears the old port before it sets the new one.
+
+--- a/sound/soc/qcom/qdsp6/q6voice.c	2026-12-12 08:08:28.320653994 -0300
++++ b/sound/soc/qcom/qdsp6/q6voice.c	2026-12-12 08:09:41.926782481 -0300
+@@ -19,6 +19,8 @@
+ struct q6voice_path_runtime {
+ 	struct q6voice_session *sessions[Q6VOICE_SERVICE_COUNT];
+ 	unsigned int started;
++	/* The ports the CVP session was made with */
++	int tx_port, rx_port;
+ };
+ 
+ struct q6voice_path {
+@@ -98,6 +100,8 @@
+ 		if (IS_ERR(cvp))
+ 			return PTR_ERR(cvp);
+ 		p->runtime->sessions[Q6VOICE_SERVICE_CVP] = cvp;
++		p->runtime->tx_port = p->tx_port;
++		p->runtime->rx_port = p->rx_port;
+ 	}
+ 
+ 	ret = q6cvp_enable(cvp, true);
+@@ -176,6 +180,9 @@
+ 
+ 	dev_dbg(dev, "stop path %d\n", p->type);
+ 
++	if (!mvm || !cvp)
++		return;
++
+ 	ret = q6mvm_start(mvm, false);
+ 	if (ret)
+ 		dev_err(dev, "failed to stop voice: %d\n", ret);
+@@ -304,6 +311,41 @@
+ }
+ EXPORT_SYMBOL_GPL(q6voice_set_port);
+ 
++/*
++ * A path that is running follows a change of its ports (a call moved from the
++ * earpiece to the loudspeaker): the CVP session keeps the ports it was made
++ * with, so it is stopped, released and made again with the current ones, the
++ * MVM session staying. Nothing happens while a port is cleared (0): the mixer
++ * clears the old port before it sets the new one.
++ */
++int q6voice_apply_ports(struct q6voice *v, enum q6voice_path_type path)
++{
++	struct q6voice_path *p = &v->paths[path];
++	struct q6voice_session *cvp;
++	int ret = 0;
++
++	mutex_lock(&p->lock);
++	if (!p->runtime || p->runtime->started != 3 || !p->tx_port || !p->rx_port)
++		goto out;
++	if (p->runtime->tx_port == p->tx_port && p->runtime->rx_port == p->rx_port)
++		goto out;
++
++	dev_dbg(v->dev, "path %d moves to ports %d/%d\n", path, p->tx_port, p->rx_port);
++	q6voice_path_stop(p);
++	cvp = p->runtime->sessions[Q6VOICE_SERVICE_CVP];
++	if (cvp) {
++		q6voice_session_release(cvp);
++		p->runtime->sessions[Q6VOICE_SERVICE_CVP] = NULL;
++	}
++	ret = q6voice_path_start(p);
++	if (ret)
++		dev_err(v->dev, "failed to restart path %d on its new ports: %d\n", path, ret);
++out:
++	mutex_unlock(&p->lock);
++	return ret;
++}
++EXPORT_SYMBOL_GPL(q6voice_apply_ports);
++
+ u32 q6voice_get_topology(struct q6voice *v, enum q6voice_path_type path,
+ 			 bool capture)
+ {
+--- a/sound/soc/qcom/qdsp6/q6voice.h	2026-12-12 08:08:28.320653994 -0300
++++ b/sound/soc/qcom/qdsp6/q6voice.h	2026-12-12 08:09:41.927782482 -0300
+@@ -24,6 +24,7 @@
+ 		     bool capture);
+ void q6voice_set_port(struct q6voice *v, enum q6voice_path_type path,
+ 		      bool capture, int index);
++int q6voice_apply_ports(struct q6voice *v, enum q6voice_path_type path);
+ 
+ u32 q6voice_get_topology(struct q6voice *v, enum q6voice_path_type path,
+ 			 bool capture);
+--- a/sound/soc/qcom/qdsp6/q6voice-dai.c	2026-12-12 08:08:28.321653997 -0300
++++ b/sound/soc/qcom/qdsp6/q6voice-dai.c	2026-12-12 08:09:41.927782482 -0300
+@@ -165,6 +165,9 @@
+ 		q6voice_set_port(v, path, capture, 0);
+ 
+ 	snd_soc_dapm_mixer_update_power(dapm, kcontrol, val, NULL);
++	/* The back end runs now; a path under way moves to it. */
++	if (val)
++		q6voice_apply_ports(v, path);
+ 	return 1;
+ }
+ 
