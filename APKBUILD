@@ -21,7 +21,7 @@ pkgrel=4
 pkgdesc="carlOS on the Xiaomi Redmi Note 9 Pro Max: its device tree, cameras and sound (experimental)"
 url="https://trycarlos.dev"
 arch="noarch"
-license="MIT"
+license="AGPL-3.0-or-later"
 depends="alsa-utils dtc device-xiaomi-miatoll openrc q6voiced q6voiced-openrc wireplumber"
 install="$pkgname.post-install $pkgname.post-upgrade $pkgname.post-deinstall"
 triggers="$pkgname.trigger=/boot/dtbs/qcom"
