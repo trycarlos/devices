@@ -1,0 +1,7 @@
+# The modem's data path (the IPA, drivers/net/ipa) kept awake while the phone is: its runtime
+# suspend can hang waiting for a transfer the IPA's own interrupt, itself waiting for the suspend,
+# never completes; mobile data then carries nothing, and the next change to the link (NetworkManager
+# taking it down, ipa_stop) waits on it holding the kernel's network lock, so NetworkManager, Wi-Fi
+# and every `ip` hang until a forced restart (seen on 6.14.7, 2026-12-04). The phone's own suspend
+# still powers it down.
+ACTION=="add", SUBSYSTEM=="platform", KERNEL=="*.ipa", ATTR{power/control}="on"
